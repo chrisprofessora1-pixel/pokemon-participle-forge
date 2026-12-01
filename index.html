@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participle Forge · Murilo</title>
+<style>
+  :root{
+    --bg:#06101a;
+    --panel:#0f2130;
+    --panel2:#153043;
+    --ink:#e9f6ff;
+    --muted:#8aa8bd;
+    --cyan:#38e1ff;
+    --green:#2fe08a;
+    --red:#ff4d5e;
+    --gold:#ffd23f;
+    --violet:#a06bff;
+    --line:rgba(120,190,230,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);
+    font-family:"Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(1000px 600px at 15% -10%, rgba(56,225,255,.16), transparent 60%),
+      radial-gradient(900px 500px at 110% 0%, rgba(160,107,255,.14), transparent 60%),
+      radial-gradient(700px 500px at 50% 120%, rgba(47,224,138,.10), transparent 60%),
+      var(--bg);
+    min-height:100%;display:flex;align-items:flex-start;justify-content:center;
+    padding:20px 14px 40px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,190,255,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,190,255,.05) 1px,transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 80%);
+  }
+  .shell{width:100%;max-width:720px;position:relative;z-index:1}
+
+  .hud{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+  .logo{font-weight:900;letter-spacing:.14em;font-size:11px;text-transform:uppercase;
+    color:var(--cyan);border:2px solid rgba(56,225,255,.35);padding:6px 10px;border-radius:999px;
+    background:rgba(56,225,255,.08)}
+  .spacer{flex:1}
+  .chip{font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+  .chip b{color:var(--ink)}
+  .chip.lives{color:#ffc2c7;border-color:rgba(255,77,94,.4);background:rgba(255,77,94,.1)}
+  .chip.lives b{color:#ff9aa5}
+
+  .panel{
+    background:linear-gradient(180deg,rgba(21,48,67,.94),rgba(10,24,36,.97));
+    border:1px solid var(--line);border-radius:24px;padding:24px;
+    box-shadow:0 26px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .hidden{display:none!important}
+
+  .orb{
+    width:86px;height:86px;border-radius:50%;margin:0 auto 16px;
+    background:radial-gradient(circle at 34% 30%,#d8fbff,#38e1ff 45%,#0a6f8a 100%);
+    box-shadow:0 0 0 6px #08161f, 0 0 0 8px rgba(56,225,255,.25), 0 0 40px rgba(56,225,255,.45);
+    animation:bob 3s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-6px)}}
+
+  h1{font-size:clamp(24px,6.4vw,34px);line-height:1.08;margin:0 0 8px;text-align:center;letter-spacing:-.02em}
+  h1 span{color:var(--cyan)}
+  .sub{text-align:center;color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 auto 18px;max-width:46ch}
+  .note-box{border-left:3px solid var(--gold);background:rgba(255,210,63,.06);
+    padding:10px 14px;border-radius:0 10px 10px 0;font-size:13px;line-height:1.5;color:#d9e6f2;margin:0 0 18px}
+  .note-box b{color:var(--gold)}
+
+  .btn{width:100%;padding:16px 20px;border-radius:15px;border:0;cursor:pointer;font:inherit;
+    font-weight:900;font-size:16px;background:linear-gradient(180deg,#8df0ff,#22b9d6);color:#04232b;
+    box-shadow:0 9px 0 #0d7d93,0 16px 30px rgba(34,185,214,.28);transition:.12s}
+  .btn:active{transform:translateY(4px);box-shadow:0 4px 0 #0d7d93}
+  .btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);
+    box-shadow:none;font-weight:800}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #0d7d93}
+
+  /* arena */
+  .arena{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .mon{font-size:30px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+  .hpwrap{flex:1}
+  .hpmeta{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:4px}
+  .hp{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;
+    border:1px solid rgba(255,255,255,.12)}
+  .hp i{display:block;height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--green),#8dffc6);transition:width .45s ease}
+  .hp.hurt i{background:linear-gradient(90deg,#ff9b3d,#ffd23f)}
+  .hp.crit i{background:linear-gradient(90deg,#ff4d5e,#ff8a8a)}
+
+  .qtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .qcount{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+  .bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .35s ease}
+
+  .prompt{text-align:center;margin:8px 0 16px}
+  .prompt .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .prompt .v{font-size:clamp(30px,9vw,44px);font-weight:900;letter-spacing:-.02em;margin-top:4px;
+    text-shadow:0 0 30px rgba(56,225,255,.35)}
+  .prompt .h{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  .answer{display:flex;gap:9px}
+  .answer input{
+    flex:1;min-width:0;padding:15px 16px;border-radius:14px;border:2px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:19px;font-weight:800;
+    letter-spacing:.03em;outline:none;transition:.15s;text-align:center;
+  }
+  .answer input::placeholder{color:rgba(138,168,189,.55);font-weight:700;letter-spacing:0}
+  .answer input:focus{border-color:rgba(56,225,255,.6);background:rgba(56,225,255,.07)}
+  .answer input.ok{border-color:var(--green);background:rgba(47,224,138,.12)}
+  .answer input.no{border-color:var(--red);background:rgba(255,77,94,.12)}
+  .answer button{
+    flex:0 0 auto;padding:0 22px;border-radius:14px;border:0;cursor:pointer;font:inherit;
+    font-weight:900;font-size:15px;background:linear-gradient(180deg,#8df0ff,#22b9d6);color:#04232b;
+  }
+  .answer button:active{transform:translateY(2px)}
+
+  .fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);animation:up .22s ease both}
+  .fb.ok{border-color:rgba(47,224,138,.45);background:rgba(47,224,138,.1)}
+  .fb.no{border-color:rgba(255,77,94,.45);background:rgba(255,77,94,.1)}
+  .fb b{color:var(--gold)}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .hintrow{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  .hintbtn{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);
+    font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer}
+  .hintbtn:hover{color:var(--ink);border-color:rgba(56,225,255,.4)}
+
+  /* result */
+  .medal{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+    font-size:44px;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd23f 45%,#b78400 100%);
+    box-shadow:0 0 0 7px rgba(255,210,63,.12),0 18px 40px rgba(255,190,0,.3);
+    animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .rank{text-align:center;font-size:clamp(20px,5.6vw,27px);font-weight:900;margin:0 0 4px}
+  .rank small{display:block;font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:800;margin-top:5px}
+  .scorebig{text-align:center;font-size:clamp(40px,11vw,56px);font-weight:900;line-height:1;margin:14px 0 2px;
+    background:linear-gradient(180deg,#fff,#7fd9ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .scorebig span{font-size:18px;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;padding:11px;text-align:center}
+  .stat .v{font-size:18px;font-weight:900}
+  .stat .l{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px;font-weight:800}
+
+  .miss{margin-top:18px}
+  .miss h3{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+  .mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(120,190,230,.15);font-size:14px}
+  .mrow:last-child{border-bottom:0}
+  .mrow .v{font-weight:800;min-width:96px}
+  .mrow .a{color:var(--green);font-weight:900;margin-left:auto}
+  .note{margin-top:16px;font-size:13px;line-height:1.55;color:var(--muted);
+    border-left:3px solid var(--gold);padding:9px 0 9px 13px;background:rgba(255,210,63,.05);border-radius:0 10px 10px 0}
+  .note b{color:var(--ink)}
+  .foot{margin-top:14px;text-align:center;font-size:11px;color:rgba(138,168,189,.6);letter-spacing:.04em}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  @media (max-width:520px){ .answer{flex-direction:column} .answer button{padding:12px} }
+
+  @media (max-height:560px){
+    body{padding:8px 10px 14px}
+    .hud{margin-bottom:7px}
+    .logo,.chip{font-size:9.5px;padding:4px 7px}
+    .panel{padding:14px;border-radius:16px}
+    .orb{width:44px;height:44px;margin-bottom:8px;box-shadow:0 0 0 4px #08161f,0 0 0 6px rgba(56,225,255,.25)}
+    h1{font-size:19px;margin-bottom:4px}
+    .sub{font-size:11.5px;line-height:1.4;margin-bottom:9px}
+    .note-box{font-size:10.5px;padding:7px 10px;margin-bottom:10px}
+    .btn{padding:10px 14px;font-size:13.5px;border-radius:11px;box-shadow:0 5px 0 #0d7d93}
+    .arena{margin-bottom:8px}
+    .mon{font-size:22px}
+    .qtop{margin-bottom:8px}
+    .prompt{margin:2px 0 8px}
+    .prompt .v{font-size:26px}
+    .prompt .k{font-size:9px}
+    .prompt .h{display:none}
+    .answer input{padding:9px 11px;font-size:15px}
+    .answer button{padding:9px 16px;font-size:12.5px}
+    .fb{margin-top:8px;padding:8px 10px;font-size:11.5px}
+    .hintrow{margin-top:6px}
+    .hintbtn{font-size:10px;padding:5px 9px}
+    .medal{width:64px;height:64px;font-size:28px;margin-bottom:8px}
+    .rank{font-size:18px}
+    .scorebig{font-size:34px;margin:6px 0 0}
+    .stats{margin:8px 0;gap:6px}
+    .stat{padding:7px}
+    .stat .v{font-size:14px}
+    .foot{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="hud">
+    <div class="logo">Participle Forge</div>
+    <div class="spacer"></div>
+    <div class="chip" id="chipScore">Pts <b>0</b></div>
+    <div class="chip" id="chipStreak">Streak <b>0</b></div>
+    <div class="chip lives" id="chipLives">Vidas <b>3</b></div>
+  </div>
+
+  <!-- START -->
+  <section class="panel" id="start">
+    <div class="orb"></div>
+    <h1>Participle <span>Forge</span></h1>
+    <p class="sub">A prova pede o present perfect, e o present perfect vive do particípio. Digite a terceira coluna do verbo e derreta o Golem.</p>
+    <div class="note-box">
+      <b>Lembre:</b> go, went, <b>gone</b>. write, wrote, <b>written</b>. be, was, <b>been</b>.
+      São 20 verbos por rodada e você tem 3 vidas.
+    </div>
+    <button class="btn" id="go">Começar a forja</button>
+    <p class="foot">Meta para sexta: acertar tudo sem usar dica.</p>
+  </section>
+
+  <!-- GAME -->
+  <section class="panel hidden" id="game">
+    <div class="arena">
+      <div class="mon" id="mon">🗿</div>
+      <div class="hpwrap">
+        <div class="hpmeta"><span>Golem de Pedra</span><span id="hpnum">100 / 100</span></div>
+        <div class="hp" id="hp"><i></i></div>
+      </div>
+    </div>
+
+    <div class="qtop">
+      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+
+    <div class="prompt">
+      <div class="k">Escreva o past participle de</div>
+      <div class="v" id="verb">go</div>
+      <div class="h" id="hintline">3ª coluna da lista de verbos</div>
+    </div>
+
+    <div class="answer">
+      <input id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="digite aqui">
+      <button id="check">Conferir</button>
+    </div>
+
+    <div class="fb hidden" id="fb"></div>
+
+    <div class="hintrow">
+      <button class="hintbtn" id="hint">Dica: primeira letra</button>
+      <button class="hintbtn" id="skip">Pular</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="panel hidden" id="result">
+    <div class="medal" id="medal">🏅</div>
+    <div class="rank" id="rank">Forjador</div>
+    <div class="scorebig" id="scorebig">0<span>/20</span></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sAcc">0%</div><div class="l">Acertos</div></div>
+      <div class="stat"><div class="v" id="sPts">0</div><div class="l">Pontos</div></div>
+      <div class="stat"><div class="v" id="sStreak">0</div><div class="l">Melhor streak</div></div>
+    </div>
+    <div class="miss" id="miss"></div>
+    <div class="note" id="note"></div>
+    <div style="display:grid;gap:9px;margin-top:18px">
+      <button class="btn" id="again">Jogar de novo</button>
+      <button class="btn ghost" id="onlymissed">Treinar só os que eu errei</button>
+    </div>
+    <p class="foot">Participle Forge · treino para a recuperação de 04/12</p>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var VERBS = [
+    ["be","been"],["go","gone"],["see","seen"],["eat","eaten"],["win","won"],
+    ["catch","caught"],["make","made"],["lose","lost"],["write","written"],["do","done"],
+    ["break","broken"],["take","taken"],["give","given"],["get","got"],["have","had"],
+    ["come","come"],["run","run"],["swim","swum"],["fly","flown"],["speak","spoken"],
+    ["teach","taught"],["think","thought"],["buy","bought"],["bring","brought"],["find","found"],
+    ["leave","left"],["meet","met"],["read","read"],["sleep","slept"],["drink","drunk"],
+    ["know","known"],["put","put"],["say","said"],["tell","told"],["build","built"],
+    ["forget","forgotten"],["choose","chosen"],["drive","driven"],["wear","worn"],["sell","sold"]
+  ];
+
+  // formas alternativas aceitas
+  var ALT = {
+    "get":["gotten"],
+    "learn":["learnt"],
+    "burn":["burnt"],
+    "dream":["dreamt"]
+  };
+
+  var TOTAL = 20;
+  var $ = function(id){ return document.getElementById(id); };
+
+  var st = {
+    queue: [], i: 0, correct: 0, pts: 0, lives: 3, streak: 0, best: 0,
+    answered: false, usedHint: false, missed: [], hp: 100
+  };
+
+  function shuffle(a){
+    var b = a.slice();
+    for(var i = b.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+
+  function norm(s){
+    return s.toLowerCase().trim().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ");
+  }
+
+  function isRight(input, base, part){
+    var v = norm(input);
+    if(v === norm(part)) return true;
+    var alts = ALT[base] || [];
+    for(var i = 0; i < alts.length; i++) if(v === alts[i]) return true;
+    return false;
+  }
+
+  function buildQueue(pool){
+    var list = shuffle(pool).slice(0, TOTAL);
+    var out = [];
+    for(var i = 0; i < TOTAL; i++) out.push(list[i % list.length]);
+    return out;
+  }
+
+  function start(pool){
+    st.queue = buildQueue(pool);
+    st.i = 0; st.correct = 0; st.pts = 0; st.lives = 3; st.streak = 0; st.best = 0;
+    st.missed = []; st.hp = 100;
+    $("start").classList.add("hidden");
+    $("result").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    $("chipScore").innerHTML = "Pts <b>0</b>";
+    $("chipStreak").innerHTML = "Streak <b>0</b>";
+    $("chipLives").innerHTML = "Vidas <b>3</b>";
+    paintHp();
+    render();
+  }
+
+  function paintHp(){
+    var bar = $("hp");
+    var pct = Math.max(0, st.hp);
+    bar.firstElementChild.style.width = pct + "%";
+    bar.className = "hp" + (pct <= 25 ? " crit" : (pct <= 55 ? " hurt" : ""));
+    $("hpnum").textContent = Math.max(0, Math.round(pct)) + " / 100";
+  }
+
+  function render(){
+    var item = st.queue[st.i];
+    st.answered = false;
+    st.usedHint = false;
+    $("qcount").textContent = (st.i + 1) + " / " + TOTAL;
+    $("barfill").style.width = (st.i / TOTAL * 100) + "%";
+    $("verb").textContent = item[0];
+    $("hintline").textContent = "3ª coluna da lista de verbos";
+    var inp = $("inp");
+    inp.value = "";
+    inp.className = "";
+    inp.disabled = false;
+    inp.focus();
+    $("fb").className = "fb hidden";
+    $("fb").innerHTML = "";
+    $("check").textContent = "Conferir";
+    $("check").disabled = false;
+    $("hint").disabled = false;
+    $("skip").disabled = false;
+  }
+
+  function submit(){
+    if(st.answered) return;
+    var item = st.queue[st.i];
+    var base = item[0], part = item[1];
+    var val = $("inp").value;
+    if(!norm(val)) { $("inp").focus(); return; }
+
+    st.answered = true;
+    var ok = isRight(val, base, part);
+    var fb = $("fb");
+    var inp = $("inp");
+    inp.disabled = true;
+    $("check").disabled = true;
+    $("hint").disabled = true;
+    $("skip").disabled = true;
+
+    if(ok){
+      st.correct++;
+      st.streak++;
+      if(st.streak > st.best) st.best = st.streak;
+      var gained = (st.usedHint ? 60 : 100) + Math.min(st.streak - 1, 4) * 20;
+      st.pts += gained;
+      st.hp = Math.max(0, st.hp - (100 / TOTAL));
+      inp.className = "ok";
+      $("chipScore").innerHTML = "Pts <b>" + st.pts + "</b>";
+      $("chipStreak").innerHTML = "Streak <b>" + st.streak + "</b>";
+      fb.className = "fb ok";
+      fb.innerHTML = "⚡ <b>Acertou!</b> " + base + " ➡ " + part + ". +" + gained + " pts.";
+      hitFx(false);
+    } else {
+      st.streak = 0;
+      st.lives--;
+      st.missed.push(item);
+      inp.className = "no";
+      $("chipStreak").innerHTML = "Streak <b>0</b>";
+      $("chipLives").innerHTML = "Vidas <b>" + Math.max(0, st.lives) + "</b>";
+      fb.className = "fb no";
+      fb.innerHTML = "❌ <b>Quase.</b> " + base + " ➡ <b>" + part + "</b>. " +
+        (ALT[base] ? "Também vale: " + ALT[base].join(", ") + ". " : "") +
+        "Escreva a forma certa uma vez antes de seguir.";
+      hitFx(true);
+    }
+
+    $("check").textContent = (st.i === TOTAL - 1 || st.lives <= 0) ? "Ver resultado" : "Próximo";
+    $("check").disabled = false;
+    $("check").onclick = next;
+    paintHp();
+  }
+
+  function next(){
+    if(!st.answered){ submit(); return; }
+    if(st.lives <= 0 || st.i === TOTAL - 1){ finish(); return; }
+    st.i++;
+    $("check").onclick = submit;
+    render();
+  }
+
+  $("check").onclick = submit;
+
+  $("hint").onclick = function(){
+    if(st.answered) return;
+    st.usedHint = true;
+    var item = st.queue[st.i];
+    var shown = Math.max(1, Math.ceil(item[1].length / 3));
+    $("hintline").textContent = "Começa com \"" + item[1].slice(0, shown) + "\" e tem " + item[1].length + " letras";
+    this.disabled = true;
+  };
+
+  $("skip").onclick = function(){
+    if(st.answered) return;
+    var item = st.queue[st.i];
+    st.answered = true;
+    st.streak = 0;
+    st.missed.push(item);
+    $("chipStreak").innerHTML = "Streak <b>0</b>";
+    $("inp").disabled = true;
+    $("hint").disabled = true;
+    this.disabled = true;
+    $("fb").className = "fb no";
+    $("fb").innerHTML = "Pulou: " + item[0] + " ➡ <b>" + item[1] + "</b>.";
+    $("check").textContent = (st.i === TOTAL - 1) ? "Ver resultado" : "Próximo";
+    $("check").disabled = false;
+    $("check").onclick = next;
+  };
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("check").click(); }
+  });
+
+  function hitFx(playerHurt){
+    var mon = $("mon");
+    if(playerHurt){
+      mon.classList.add("shake");
+      setTimeout(function(){ mon.classList.remove("shake"); }, 400);
+    } else {
+      mon.style.transform = "scale(1.18) rotate(-6deg)";
+      setTimeout(function(){ mon.style.transform = ""; }, 220);
+    }
+  }
+
+  function finish(){
+    $("game").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("barfill").style.width = "100%";
+
+    var n = TOTAL;
+    var pct = Math.round(st.correct / n * 100);
+    $("scorebig").innerHTML = st.correct + "<span>/" + n + "</span>";
+    $("sAcc").textContent = pct + "%";
+    $("sPts").textContent = st.pts;
+    $("sStreak").textContent = st.best;
+
+    var medal = "🥉", rank = "Aprendiz";
+    if(st.correct >= 19){ medal = "🏆"; rank = "Mestre da Forja"; }
+    else if(st.correct >= 16){ medal = "🥇"; rank = "Forjador de Elite"; }
+    else if(st.correct >= 13){ medal = "🥈"; rank = "Forjador"; }
+    else if(st.correct >= 9){ medal = "🎖️"; rank = "Aprendiz"; }
+    else { medal = "🪨"; rank = "Pedra Bruta"; }
+    $("medal").textContent = medal;
+    $("rank").innerHTML = rank + "<small>" + st.correct + " de " + n + " particípios</small>";
+
+    var seen = {}, uniq = [];
+    st.missed.forEach(function(v){
+      var k = v[0];
+      if(!seen[k]){ seen[k] = 1; uniq.push(v); }
+    });
+
+    if(uniq.length){
+      var html = "<h3>Estes precisam de uma segunda passada</h3>";
+      uniq.forEach(function(v){
+        html += '<div class="mrow"><span class="v">' + v[0] + '</span>' +
+                '<span class="a">' + v[1] + '</span></div>';
+      });
+      $("miss").innerHTML = html;
+      $("onlymissed").classList.remove("hidden");
+    } else {
+      $("miss").innerHTML = "";
+      $("onlymissed").classList.add("hidden");
+    }
+
+    var note;
+    if(st.correct >= 19){
+      note = "<b>Nível de prova alta.</b> Faça uma última rodada no dia da prova e revise só os verbos que você travou.";
+    } else if(uniq.length){
+      note = "<b>Plano:</b> copie no caderno os " + uniq.length + " verbos acima, na ordem base, passado, particípio. Depois use o botão de treinar só os errados.";
+    } else {
+      note = "<b>Quase.</b> Repita a rodada e tente sem dica.";
+    }
+    $("note").innerHTML = note;
+
+    if(st.correct >= 17) confetti();
+
+    $("again").onclick = function(){ start(VERBS); };
+    $("onlymissed").onclick = function(){
+      if(!uniq.length) return;
+      start(uniq);
+    };
+  }
+
+  function confetti(){
+    var wrap = document.createElement("div");
+    wrap.className = "confetti";
+    var colors = ["#38e1ff","#2fe08a","#ffd23f","#a06bff","#ff4d5e"];
+    for(var i = 0; i < 60; i++){
+      var s = document.createElement("i");
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.animationDuration = (1.5 + Math.random() * 1.6) + "s";
+      s.style.animationDelay = (Math.random() * 0.5) + "s";
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); }, 3400);
+  }
+
+  $("go").onclick = function(){ start(VERBS); };
+})();
+</script>
+</body>
+</html>
